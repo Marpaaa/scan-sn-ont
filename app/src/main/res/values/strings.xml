@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Scan SN ONT</string>
+    <string name="mulai_sesi_scan">Mulai Sesi Scan</string>
+    <string name="riwayat_sesi">Riwayat Sesi</string>
+    <string name="belum_ada_sesi">Belum ada sesi scan.\nTekan tombol \"Mulai Sesi Scan\" untuk memulai.</string>
+    <string name="sudahi_scan">Sudahi Scan</string>
+    <string name="lanjut_scan">Lanjut Scan</string>
+    <string name="salin_teks">Salin Teks</string>
+    <string name="salin_bernomor">Salin Bernomor</string>
+    <string name="export_excel">Export Excel (.xlsx)</string>
+    <string name="export_csv">Export CSV</string>
+    <string name="hapus_sesi">Hapus Sesi</string>
+    <string name="nama_sesi">Nama sesi</string>
+    <string name="catatan">Catatan (opsional)</string>
+    <string name="batal">Batal</string>
+    <string name="mulai">Mulai</string>
+    <string name="input_manual">Input Manual</string>
+    <string name="masukkan_sn">Masukkan SN ONT</string>
+    <string name="simpan">Simpan</string>
+    <string name="terscan_tersimpan">Terscan &amp; tersimpan!</string>
+    <string name="sn_sudah_terscan">SN ini sudah terscan</string>
+    <string name="izin_kamera_ditolak">Izin kamera ditolak. Scan barcode membutuhkan kamera. Aktifkan izin kamera di Pengaturan aplikasi, atau gunakan Input Manual.</string>
+    <string name="minta_izin_kamera">Izinkan Kamera</string>
+    <string name="arahkan_kamera">Arahkan kamera ke barcode SN ONT</string>
+</resources>
