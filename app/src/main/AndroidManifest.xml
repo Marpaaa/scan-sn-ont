@@ -2,9 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Izin kamera untuk scan barcode, dan getar untuk notifikasi "Terscan". -->
+    <!-- Izin kamera untuk scan barcode, getar untuk notifikasi, dan internet untuk sync Google Sheets. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Aplikasi ini membutuhkan kamera. -->
     <uses-feature

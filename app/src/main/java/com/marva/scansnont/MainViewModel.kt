@@ -118,6 +118,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
+     * Cek apakah SN sudah ada di sesi aktif (tanpa menyimpan).
+     * Dipakai scanner: bila duplikat, langsung tampilkan banner —
+     * tidak perlu dialog konfirmasi.
+     */
+    suspend fun cekDuplikat(snMentah: String): Boolean {
+        val sesiId = sesiAktifId.value ?: return false
+        val sn = snMentah.trim()
+        if (sn.isEmpty()) return false
+        return dao.countDuplicate(sesiId, sn) > 0
+    }
+
+    /**
      * Tambah satu SN ke sesi aktif.
      * SN di-trim dan dibandingkan case-insensitive dengan SN yang
      * sudah ada di sesi yang sama; duplikat ditolak (tidak disimpan).
@@ -178,8 +190,49 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Hapus banyak sesi sekaligus (untuk hapus massal di Riwayat Sesi). */
+    fun hapusSesiBanyak(ids: List<Long>) {
+        if (ids.isEmpty()) return
+        viewModelScope.launch {
+            dao.deleteSessionsByIds(ids)
+            if (sesiAktifId.value in ids) sesiAktifId.value = null
+        }
+    }
+
     /** Daftar SN satu sesi, terlama ke terbaru (untuk export berurutan). */
     suspend fun getScansUntukExport(sessionId: Long): List<ScanItem> {
         return dao.getScansBySessionOnce(sessionId)
+    }
+
+    /**
+     * Susun teks berisi daftar SN dari sesi-sesi terpilih, untuk dibagikan
+     * lewat menu share bawaan Android (WhatsApp, email, catatan, dsb).
+     *
+     * Urutan mengikuti urutan sesi di riwayat; SN di dalam tiap sesi
+     * diurutkan terlama ke terbaru agar sama dengan hasil export.
+     */
+    suspend fun teksShareSesi(ids: List<Long>): String {
+        if (ids.isEmpty()) return ""
+        val daftarSesi = semuaSesi.value.filter { it.id in ids }
+        val formatTanggal = java.text.SimpleDateFormat(
+            "dd/MM/yyyy HH:mm",
+            java.util.Locale("id", "ID")
+        )
+        val hasil = StringBuilder()
+        daftarSesi.forEachIndexed { posisi, sesi ->
+            val scans = dao.getScansBySessionOnce(sesi.id)
+            if (posisi > 0) hasil.append("\n\n")
+            hasil.append("Sesi: ").append(sesi.nama).append('\n')
+            hasil.append("Tanggal: ").append(formatTanggal.format(java.util.Date(sesi.mulaiPada))).append('\n')
+            hasil.append("Jumlah: ").append(scans.size).append(" SN")
+            if (scans.isEmpty()) {
+                hasil.append("\n(belum ada SN)")
+            } else {
+                scans.forEachIndexed { nomor, item ->
+                    hasil.append('\n').append(nomor + 1).append(". ").append(item.sn)
+                }
+            }
+        }
+        return hasil.toString()
     }
 }

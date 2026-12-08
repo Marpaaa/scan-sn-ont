@@ -69,17 +69,19 @@ scan-sn-ont-android/
     ├── build.gradle.kts             # dependensi CameraX, ML Kit, Room, Compose
     ├── proguard-rules.pro
     └── src/main/
-        ├── AndroidManifest.xml      # izin CAMERA + VIBRATE, FileProvider
+        ├── AndroidManifest.xml      # izin CAMERA + VIBRATE + INTERNET, FileProvider
         ├── java/com/marva/scansnont/
         │   ├── MainActivity.kt      # SATU activity: Beranda, Scanner, Detail Sesi
         │   ├── MainViewModel.kt     # ViewModel + HasilScan (DITAMBAH/DUPLIKAT/KOSONG)
         │   ├── data/AppDatabase.kt  # Room: ScanSession, ScanItem, ScanDao
         │   ├── scanner/BarcodeAnalyzer.kt   # CameraX ImageAnalysis + ML Kit
+        │   ├── sync/SheetsSyncHelper.kt     # kirim batch ke Google Sheets (webhook)
         │   └── export/ExcelExporter.kt      # export .xlsx (ZIP/OOXML) + .csv
         └── res/
             ├── values/strings.xml   # semua teks UI Bahasa Indonesia
             ├── values/themes.xml    # tema Material 3
             ├── values/colors.xml
+            ├── drawable/            # ic_pln_icon_plus, ic_flash_on/off, ic_google_sheets
             └── xml/file_paths.xml   # path FileProvider (Documents + cache)
 ```
 
@@ -112,6 +114,65 @@ scan-sn-ont-android/
 - **`export/ExcelExporter.kt`** — `exportXlsx(context, namaSesi, items)`
   dan `exportCsv(context, namaSesi, items)`, keduanya mengembalikan `File`
   di `getExternalFilesDir(Documents)` (atau `cacheDir` bila tidak tersedia).
+
+## Fitur baru (v1.1 — UI/UX + Google Sheets)
+
+### 1. Tampilan & branding PLN Icon Plus
+- **Beranda**: header branding PLN Icon Plus, kartu ringkasan
+  (total sesi tersimpan), status chip berwarna (hijau "Selesai" /
+  oranye "Berjalan"), badge jumlah "N SN ONT", dan FAB "Mulai Sesi".
+- **Scanner**: kartu status floating (jumlah SN + SN terakhir) di atas
+  preview, viewfinder kotak bidik dengan border cyan PLN, dan
+  **tombol senter (flashlight)** di pojok kanan atas — hanya muncul jika
+  kamera perangkat memiliki flash (`cameraInfo.hasFlashUnit()`).
+  Sent otomatis dimatikan saat keluar dari layar Scanner.
+- **Detail Sesi**: kartu informasi sesi, tombol aksi berkelompok,
+  dan **search bar** untuk memfilter SN secara instan
+  (case-insensitive; filter hanya tampilan — data salin/export tetap
+  seluruh sesi).
+- Tema warna: biru PLN `#005BAA` (primary), cyan `#00A2B9` (secondary),
+  kuning `#FFD100` (aksen). Icon launcher ikut menyesuaikan.
+
+### 2. Integrasi Google Sheets (batch, per sesi)
+Tombol **"Kirim ke Google Sheets"** di Detail Sesi mengirim semua SN
+dalam satu sesi ke Google Sheets via Google Apps Script Web App.
+- URL webhook terakhir tersimpan otomatis (`SharedPreferences`), jadi
+  tidak perlu mengetik ulang setiap kali kirim.
+- Pengiriman jalan di background (`Dispatchers.IO`), tampil progress
+  loading, dan hasil sukses/gagal dilaporkan ke pengguna.
+- Aplikasi tetap **100% offline-first**: tanpa internet, scan, simpan,
+  dan export file lokal tetap berjalan normal.
+
+#### Langkah setup Google Sheets (sekali saja)
+1. Buat Google Sheets baru, lalu buka **Extensions → Apps Script**.
+2. Hapus kode contoh, tempel skrip berikut:
+
+```javascript
+function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["No", "SN ONT", "Waktu Scan", "Sesi"]);
+  }
+  data.items.forEach(function(item) {
+    sheet.appendRow([item.no, item.sn, item.waktu, data.sesi]);
+  });
+  return ContentService.createTextOutput("OK").setMimeType(ContentService.MimeType.TEXT);
+}
+```
+
+3. Klik **Deploy → New deployment**, pilih tipe **Web app**:
+   - *Execute as*: **Me**
+   - *Who has access*: **Anyone** (supaya aplikasi HP bisa mengirim)
+4. Klik **Deploy**, salin URL Web app (bentuknya
+   `https://script.google.com/macros/s/.../exec`).
+5. Di aplikasi: Detail Sesi → **Kirim ke Google Sheets** → tempel URL
+   → **Kirim Sekarang**.
+
+File baru terkait:
+- `sync/SheetsSyncHelper.kt` — pengirim HTTP POST + penyimpanan URL.
+- `res/drawable/ic_google_sheets.xml` — ikon tombol.
+- `res/drawable/ic_flash_on.xml`, `ic_flash_off.xml` — ikon senter.
 
 ## Cara buka di Android Studio
 

@@ -80,6 +80,9 @@ interface ScanDao {
     @Delete
     suspend fun deleteSession(session: ScanSession)
 
+    @Query("DELETE FROM scan_sessions WHERE id IN (:ids)")
+    suspend fun deleteSessionsByIds(ids: List<Long>)
+
     // ---- Item scan ----
 
     @Insert

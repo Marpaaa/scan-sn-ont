@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Scan SN ONT</string>
+    <string name="pln_subtitle">PLN Icon Plus • Pendataan SN ONT</string>
     <string name="mulai_sesi_scan">Mulai Sesi Scan</string>
     <string name="riwayat_sesi">Riwayat Sesi</string>
     <string name="belum_ada_sesi">Belum ada sesi scan.\nTekan tombol \"Mulai Sesi Scan\" untuk memulai.</string>
@@ -10,6 +11,8 @@
     <string name="salin_bernomor">Salin Bernomor</string>
     <string name="export_excel">Export Excel (.xlsx)</string>
     <string name="export_csv">Export CSV</string>
+    <string name="kirim_google_sheets">Kirim ke Google Sheets</string>
+    <string name="cari_sn">Cari Serial Number (SN)…</string>
     <string name="hapus_sesi">Hapus Sesi</string>
     <string name="nama_sesi">Nama sesi</string>
     <string name="catatan">Catatan (opsional)</string>
